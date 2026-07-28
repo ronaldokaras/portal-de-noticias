@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Portal das Notícias</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body { background: var(--cor-fundo); }
+        .admin-container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .form-edicao {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: var(--borda-arredondada);
+            box-shadow: var(--sombra-suave);
+            margin-bottom: 2rem;
+        }
+        .lista-eventos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .card-admin {
+            background: var(--bg-card);
+            border-radius: var(--borda-arredondada);
+            padding: 1.2rem;
+            box-shadow: var(--sombra-suave);
+            display: flex;
+            flex-direction: column;
+        }
+        .card-admin h3 { margin-bottom: 0.5rem; }
+        .acoes { margin-top: auto; display: flex; gap: 0.5rem; justify-content: flex-end; }
+        .btn-editar, .btn-excluir {
+            padding: 0.4rem 1rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transicao);
+        }
+        .btn-editar { background: var(--cor-primaria); color: #fff; }
+        .btn-excluir { background: var(--cor-destaque); color: #fff; }
+        .btn-editar:hover, .btn-excluir:hover { opacity: 0.9; }
+        .voltar-site {
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: var(--cor-secundaria);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .mensagem { color: #2e7d32; font-weight: bold; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <a href="index.html" class="voltar-site">← Voltar ao site</a>
+        <h1 style="font-family: var(--fonte-titulos); margin-bottom: 2rem;">Painel Administrativo</h1>
+        <div class="mensagem" id="mensagem-admin" aria-live="polite"></div>
+
+        <!-- Formulário de criação/edição -->
+        <section class="form-edicao" aria-labelledby="form-titulo">
+            <h2 id="form-titulo">Adicionar Novo Evento</h2>
+            <form id="form-evento" novalidate>
+                <input type="hidden" id="evento-id">
+                <div class="campo">
+                    <label for="evento-titulo">Título *</label>
+                    <input type="text" id="evento-titulo" required placeholder="Ex.: Festa Junina Solidária">
+                </div>
+                <div class="campo">
+                    <label for="evento-descricao">Descrição</label>
+                    <textarea id="evento-descricao" rows="3" placeholder="Breve descrição..."></textarea>
+                </div>
+                <div class="campo">
+                    <label for="evento-categoria">Categoria *</label>
+                    <select id="evento-categoria" required>
+                        <option value="">Selecione...</option>
+                        <option value="festa">Festa</option>
+                        <option value="passeio">Passeio</option>
+                        <option value="teatro">Teatro</option>
+                        <option value="cinema">Cinema</option>
+                        <option value="livro">Livro</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="evento-data">Data *</label>
+                    <input type="date" id="evento-data" required>
+                </div>
+                <div class="campo">
+                    <label for="evento-horario">Horário</label>
+                    <input type="text" id="evento-horario" placeholder="Ex.: 19h às 22h">
+                </div>
+                <div class="campo">
+                    <label for="evento-local">Local</label>
+                    <input type="text" id="evento-local" placeholder="Ex.: Praça Central">
+                </div>
+                <div class="campo">
+                    <label for="evento-preco">Preço</label>
+                    <input type="text" id="evento-preco" placeholder="Ex.: R$10 (deixe vazio se gratuito)">
+                </div>
+                <div class="campo-check">
+                    <input type="checkbox" id="evento-gratuito">
+                    <label for="evento-gratuito">Evento gratuito</label>
+                </div>
+                <button type="submit" class="btn-submeter">Salvar Evento</button>
+                <p class="mensagem-erro" id="mensagem-erro" aria-live="assertive"></p>
+            </form>
+        </section>
+
+        <!-- Lista de eventos -->
+        <section aria-labelledby="lista-titulo">
+            <h2 id="lista-titulo" class="titulo-secao">Eventos cadastrados</h2>
+            <div class="lista-eventos" id="lista-eventos"></div>
+        </section>
+    </div>
+
+    <script>
+        (function() {
+            const CHAVE = 'eventos_comunidade';
+            const form = document.getElementById('form-evento');
+            const lista = document.getElementById('lista-eventos');
+            const msgAdmin = document.getElementById('mensagem-admin');
+            const msgErro = document.getElementById('mensagem-erro');
+
+            let editandoId = null;
+
+            function carregarLista() {
+                const dados = localStorage.getItem(CHAVE);
+                const eventos = dados ? JSON.parse(dados) : [];
+                lista.innerHTML = '';
+                if (eventos.length === 0) {
+                    lista.innerHTML = '<p>Nenhum evento cadastrado.</p>';
+                    return;
+                }
+                eventos.forEach(ev => {
+                    const card = document.createElement('div');
+                    card.className = 'card-admin';
+                    card.innerHTML = `
+                        <h3>${ev.titulo}</h3>
+                        <p>📅 ${ev.dataFormatada || ev.data} ${ev.horario ? '• '+ev.horario : ''}</p>
+                        <p>📍 ${ev.local || 'Local não informado'}</p>
+                        <p>💰 ${ev.gratuito ? 'Grátis' : ev.preco || '—'}</p>
+                        <p>🏷️ ${ev.categoria}</p>
+                        <div class="acoes">
+                            <button class="btn-editar" data-id="${ev.id}">Editar</button>
+                            <button class="btn-excluir" data-id="${ev.id}">Excluir</button>
+                        </div>
+                    `;
+                    lista.appendChild(card);
+                });
+            }
+
+            function salvarEvento(evento) {
+                const dados = localStorage.getItem(CHAVE);
+                const eventos = dados ? JSON.parse(dados) : [];
+                if (editandoId) {
+                    const index = eventos.findIndex(e => e.id === editandoId);
+                    if (index !== -1) eventos[index] = evento;
+                } else {
+                    evento.id = Date.now().toString();
+                    eventos.push(evento);
+                }
+                localStorage.setItem(CHAVE, JSON.stringify(eventos));
+                editandoId = null;
+                form.reset();
+                document.getElementById('evento-id').value = '';
+                carregarLista();
+            }
+
+            function excluirEvento(id) {
+                let eventos = JSON.parse(localStorage.getItem(CHAVE)) || [];
+                eventos = eventos.filter(e => e.id !== id);
+                localStorage.setItem(CHAVE, JSON.stringify(eventos));
+                carregarLista();
+                msgAdmin.textContent = 'Evento excluído com sucesso!';
+                setTimeout(() => msgAdmin.textContent = '', 3000);
+            }
+
+            function preencherForm(id) {
+                const eventos = JSON.parse(localStorage.getItem(CHAVE)) || [];
+                const evento = eventos.find(e => e.id === id);
+                if (!evento) return;
+                document.getElementById('evento-id').value = evento.id;
+                document.getElementById('evento-titulo').value = evento.titulo;
+                document.getElementById('evento-descricao').value = evento.descricao || '';
+                document.getElementById('evento-categoria').value = evento.categoria;
+                document.getElementById('evento-data').value = evento.data;
+                document.getElementById('evento-horario').value = evento.horario || '';
+                document.getElementById('evento-local').value = evento.local || '';
+                document.getElementById('evento-preco').value = evento.preco || '';
+                document.getElementById('evento-gratuito').checked = evento.gratuito || false;
+                editandoId = id;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Eventos
+            lista.addEventListener('click', (e) => {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                const id = btn.getAttribute('data-id');
+                if (btn.classList.contains('btn-editar')) {
+                    preencherForm(id);
+                } else if (btn.classList.contains('btn-excluir')) {
+                    if (confirm('Tem certeza que deseja excluir este evento?')) {
+                        excluirEvento(id);
+                    }
+                }
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                msgErro.textContent = '';
+                const titulo = document.getElementById('evento-titulo').value.trim();
+                const categoria = document.getElementById('evento-categoria').value;
+                const dataInput = document.getElementById('evento-data').value;
+                if (!titulo || !categoria || !dataInput) {
+                    msgErro.textContent = 'Preencha título, categoria e data.';
+                    return;
+                }
+                const [ano, mes, dia] = dataInput.split('-');
+                const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+                const dataFormatada = `${parseInt(dia)}/${meses[parseInt(mes)-1]}`;
+                const evento = {
+                    id: document.getElementById('evento-id').value || null,
+                    titulo,
+                    descricao: document.getElementById('evento-descricao').value.trim(),
+                    categoria,
+                    data: dataInput,
+                    dataFormatada,
+                    horario: document.getElementById('evento-horario').value.trim(),
+                    local: document.getElementById('evento-local').value.trim(),
+                    preco: document.getElementById('evento-gratuito').checked ? 'Grátis' : document.getElementById('evento-preco').value.trim(),
+                    gratuito: document.getElementById('evento-gratuito').checked
+                };
+                salvarEvento(evento);
+                msgAdmin.textContent = editandoId ? 'Evento atualizado!' : 'Evento criado com sucesso!';
+                setTimeout(() => msgAdmin.textContent = '', 3000);
+            });
+
+            carregarLista();
+        })();
+    </script>
+</body>
+</html>

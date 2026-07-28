@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal das Notícias | Cultura, Eventos e Lazer</title>
+    <meta name="description" content="Portal de notícias culturais com festas, eventos, passeios, teatro, cinema e livros. Informação acessível para todos.">
+    <!-- Dados Estruturados - Schema.org -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "item": {
+                        "@type": "Event",
+                        "name": "O Auto da Compadecida",
+                        "startDate": "2026-08-15",
+                        "endDate": "2026-08-30",
+                        "location": { "@type": "Place", "name": "Centro Cultural SP" },
+                        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+                    }
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "item": {
+                        "@type": "Event",
+                        "name": "Piquenique colaborativo no Ibirapuera",
+                        "startDate": "2026-08-22T10:00",
+                        "endDate": "2026-08-22T18:00",
+                        "location": { "@type": "Place", "name": "Parque Ibirapuera" },
+                        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+                    }
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 3,
+                    "item": {
+                        "@type": "Event",
+                        "name": "Mostra de Cinema Brasileiro",
+                        "startDate": "2026-08-18",
+                        "endDate": "2026-08-25",
+                        "location": { "@type": "Place", "name": "Cinemateca Brasileira" },
+                        "offers": { "@type": "Offer", "price": "10", "priceCurrency": "BRL" }
+                    }
+                }
+            ]
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Banner promocional */
+        .banner {
+            background: linear-gradient(135deg, var(--cor-secundaria), #d4651a);
+            color: #fff;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-bottom: 2rem;
+            border-radius: var(--borda-arredondada);
+            position: relative;
+            overflow: hidden;
+        }
+        .banner h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-family: var(--fonte-titulos);
+        }
+        .banner p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .barra-ferramentas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .filtro-categoria {
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            border: 2px solid var(--cor-cinza-claro);
+            background: var(--bg-card);
+            color: var(--cor-texto);
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .btn-ordenar {
+            background: var(--cor-primaria);
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transicao);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-ordenar:hover {
+            background: var(--cor-secundaria);
+        }
+        .favorito-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0 0.3rem;
+            transition: transform 0.2s;
+            color: #ccc;
+        }
+        .favorito-btn.ativo {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <a href="#conteudo-principal" class="skip-link">Ir para o conteúdo</a>
+    <header class="cabecalho">
+        <div class="cabecalho-topo">
+            <a href="#" class="logo-area" aria-label="Portal das Notícias - Página inicial">
+                <span class="logo-icone" aria-hidden="true">📰</span>
+                <div class="logo-texto">
+                    <h1>Portal das Notícias</h1>
+                    <span class="slogan">Cultura, Eventos & Lazer</span>
+                </div>
+            </a>
+            <div class="acoes-header">
+                <form class="busca-acessivel" role="search" aria-label="Buscar no site">
+                    <label for="campo-busca" class="sr-only">Buscar eventos</label>
+                    <input type="search" id="campo-busca" placeholder="Buscar...">
+                    <select id="filtro-categoria" class="filtro-categoria" aria-label="Filtrar por categoria">
+                        <option value="">Todas categorias</option>
+                        <option value="festa">Festas</option>
+                        <option value="passeio">Passeios</option>
+                        <option value="teatro">Teatro</option>
+                        <option value="cinema">Cinema</option>
+                        <option value="livro">Livros</option>
+                    </select>
+                    <button type="submit" aria-label="Pesquisar">Buscar</button>
+                </form>
+                <button class="btn-modo-escuro" id="toggle-modo-escuro" aria-label="Alternar modo escuro" title="Modo escuro">Escuro</button>
+                <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false">Menu</button>
+            </div>
+        </div>
+        <nav class="nav-principal" id="nav-principal" aria-label="Navegação principal">
+            <div class="nav-container" id="nav-container">
+                <a href="#destaques" class="nav-link ativo" aria-current="page">Início</a>
+                <a href="#festas" class="nav-link">Festas</a>
+                <a href="#passeios" class="nav-link">Passeios</a>
+                <a href="#teatro" class="nav-link">Teatro</a>
+                <a href="#cinema" class="nav-link">Cinema</a>
+                <a href="#livros" class="nav-link">Livros</a>
+                <a href="#eventos-gratuitos" class="nav-link">Gratuitos</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="conteudo-principal" id="conteudo-principal">
+        <!-- Banner Fachada -->
+        <div class="banner">
+            <h2>🎉 Viva a cultura da sua cidade!</h2>
+            <p>Os melhores eventos, festas, teatro, cinema e muito mais. Tudo num só lugar.</p>
+        </div>
+
+        <!-- Seção Destaques -->
+        <section id="destaques" aria-labelledby="titulo-destaques">
+            <h2 class="titulo-secao" id="titulo-destaques">Destaques da Semana</h2>
+            <div class="secao-destaques" id="container-destaques">
+                <article class="card-destaque destaque-principal categoria-teatro gratuito" data-categoria="teatro gratuito">
+                    <div class="card-imagem" style="background-image: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.7) 100%), url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22><rect fill=%22%234a148c%22 width=%22600%22 height=%22400%22/><circle cx=%22300%22 cy=%22150%22 r=%2280%22 fill=%22%23ff6f00%22 opacity=%220.8%22/></svg>');" role="img" aria-label="Ilustração de palco de teatro com holofotes roxos e laranjas">
+                        <span class="card-categoria teatro">Teatro</span>
+                    </div>
+                    <div class="card-conteudo">
+                        <h3>"O Auto da Compadecida" retorna aos palcos com entrada gratuita</h3>
+                        <p>Ariano Suassuna em nova montagem com elenco local. Sessões de quinta a domingo.</p>
+                        <div class="info-precos"><span>Grátis</span></div>
+                        <div class="card-info">
+                            <span aria-label="De 15 a 30 de agosto de 2026">15 a 30/Agosto</span>
+                            <span>Centro Cultural SP</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="card-destaque categoria-passeio" data-categoria="passeio">
+                    <div class="card-imagem" style="background-image: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.7) 100%), url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect fill=%22%232e7d32%22 width=%22400%22 height=%22300%22/><circle cx=%22200%22 cy=%22120%22 r=%2260%22 fill=%22%23ffeb3b%22 opacity=%220.9%22/></svg>');" role="img" aria-label="Ilustração de parque com árvores e sol">
+                        <span class="card-categoria passeio">Passeio</span>
+                    </div>
+                    <div class="card-conteudo">
+                        <h3>Parque Ibirapuera terá piquenique colaborativo e feira de artesanato</h3>
+                        <p>Food trucks, música ao vivo e oficinas para crianças.</p>
+                        <div class="info-precos"><span>Entrada gratuita</span></div>
+                        <div class="card-info">
+                            <time datetime="2026-08-22T10:00">22/Agosto • 10h às 18h</time>
+                            <span>Parque Ibirapuera</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="card-destaque categoria-cinema" data-categoria="cinema">
+                    <div class="card-imagem" style="background-image: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.7) 100%), url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect fill=%22%23b71c1c%22 width=%22400%22 height=%22300%22/><polygon points=%22200,80 260,160 140,160%22 fill=%22%23ffcc80%22 opacity=%220.9%22/></svg>');" role="img" aria-label="Ilustração de tela de cinema vermelha com projetor">
+                        <span class="card-categoria cinema">Cinema</span>
+                    </div>
+                    <div class="card-conteudo">
+                        <h3>Mostra de Cinema Brasileiro exibe clássicos restaurados</h3>
+                        <p>De "Central do Brasil" a "Que Horas Ela Volta?", sessões comentadas.</p>
+                        <div class="info-precos"><span>Meia: R$5</span> | <span>Inteira: R$10</span></div>
+                        <div class="card-info">
+                            <span aria-label="De 18 a 25 de agosto de 2026">18 a 25/Agosto</span>
+                            <span>Cinemateca Brasileira</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Eventos da Comunidade (com ordenação) -->
+        <section id="eventos-comunidade" aria-labelledby="titulo-comunidade" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <h2 class="titulo-secao" id="titulo-comunidade">✨ Eventos da Comunidade</h2>
+                <button class="btn-ordenar" id="btn-ordenar" title="Ordenar por data">
+                    📅 Ordenar por data <span id="ordenar-icone">↓</span>
+                </button>
+            </div>
+            <div class="grade-categorias" id="container-comunidade"></div>
+        </section>
+
+        <!-- Festas -->
+        <section id="festas" aria-labelledby="titulo-festas">
+            <h2 class="titulo-secao" id="titulo-festas">Festas & Eventos</h2>
+            <div class="grade-categorias">
+                <article class="card-horizontal categoria-festa gratuito" data-categoria="festa gratuito">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #ff6f00, #ff8f00);" aria-hidden="true">🪩</div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria festa">Festa</span>
+                        <h3>Arraiá da Vila: Festa Junina com quadrilha</h3>
+                        <p>Barracas, correio elegante e show de forró.</p>
+                        <div class="info-precos"><span>Grátis</span></div>
+                        <div class="card-info"><time datetime="2026-08-26T17:00">26/Agosto • 17h</time><span>Praça da Sé</span></div>
+                    </div>
+                </article>
+                <article class="card-horizontal categoria-festa" data-categoria="festa">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #6a1b9a, #9c27b0);" aria-hidden="true">🎧</div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria festa">Evento</span>
+                        <h3>Noite do Vinil: Feira de discos e DJs</h3>
+                        <p>Compra, venda e troca de LPs. Pet friendly.</p>
+                        <div class="info-precos"><span>Entrada gratuita</span></div>
+                        <div class="card-info"><time datetime="2026-08-20T14:00">20/Agosto • 14h às 22h</time></div>
+                    </div>
+                </article>
+                <article class="card-horizontal categoria-festa" data-categoria="festa">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #c62828, #e53935);" aria-hidden="true">🍲</div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria festa">Gastronomia</span>
+                        <h3>Festival Sabores do Mundo: 30 food trucks</h3>
+                        <p>Culinária de 15 países e aulas-show.</p>
+                        <div class="info-precos"><span>Entrada gratuita</span></div>
+                        <div class="card-info"><span aria-label="27 e 28 de agosto de 2026">27-28/Agosto</span></div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Passeios -->
+        <section id="passeios" aria-labelledby="titulo-passeios">
+            <h2 class="titulo-secao" id="titulo-passeios"><span aria-hidden="true">🌳</span> Passeios</h2>
+            <div class="grade-categorias">
+                <article class="card-horizontal categoria-passeio" data-categoria="passeio">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #2e7d32, #43a047);" aria-hidden="true"></div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria passeio">Passeio</span>
+                        <h3>Cicloturismo pela orla da represa</h3>
+                        <p>Percurso de 15km com pausas para fotografia.</p>
+                        <div class="info-precos"><span>Grátis</span></div>
+                        <div class="card-info"><time datetime="2026-08-22T09:00">Sábados • 9h</time></div>
+                    </div>
+                </article>
+                <article class="card-horizontal categoria-passeio" data-categoria="passeio">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #00695c, #00897b);" aria-hidden="true"></div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria passeio">Natureza</span>
+                        <h3>Trilha interpretativa na Serra</h3>
+                        <p>Observação de aves com guia biólogo.</p>
+                        <div class="info-precos"><span>Entrada gratuita</span></div>
+                        <div class="card-info"><time datetime="2026-08-21T08:00">21/Agosto • 8h às 13h</time></div>
+                    </div>
+                </article>
+                <article class="card-horizontal categoria-passeio gratuito" data-categoria="passeio gratuito">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #4e342e, #6d4c41);" aria-hidden="true"></div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria passeio">História</span>
+                        <h3>Tour guiado pelo centro histórico</h3>
+                        <p>Roteiro a pé com historiador.</p>
+                        <div class="info-precos"><span>Grátis</span></div>
+                        <div class="card-info"><time datetime="2026-08-23T10:00">Domingos • 10h e 14h</time></div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Teatro -->
+        <section id="teatro" aria-labelledby="titulo-teatro">
+            <h2 class="titulo-secao" id="titulo-teatro">Teatro</h2>
+            <div class="grade-categorias">
+                <article class="card-horizontal categoria-teatro" data-categoria="teatro">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #4a148c, #7b1fa2);" aria-hidden="true"></div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria teatro">Infantil</span>
+                        <h3>"O Mágico de Oz" – Musical com Libras</h3>
+                        <p>Produção acessível com tradução simultânea.</p>
+                        <div class="info-precos"><span>Meia: R$15</span> | <span>Inteira: R$30</span></div>
+                        <div class="card-info"><time datetime="2026-08-28T16:00">28/Agosto • 16h</time></div>
+                    </div>
+                </article>
+                <article class="card-horizontal categoria-teatro" data-categoria="teatro">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #311b92, #4527a0);" aria-hidden="true"></div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria teatro">Comédia</span>
+                        <h3>Stand-up "Rindo à Toa"</h3>
+                        <p>Noite de humor com 5 comediantes.</p>
+                        <div class="info-precos"><span>Meia: R$10</span> | <span>Inteira: R$20</span></div>
+                        <div class="card-info"><time datetime="2026-08-19T20:00">19/Agosto • 20h</time></div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Cinema -->
+        <section id="cinema" aria-labelledby="titulo-cinema">
+            <h2 class="titulo-secao" id="titulo-cinema">Cinema</h2>
+            <div class="grade-categorias">
+                <article class="card-horizontal categoria-cinema" data-categoria="cinema">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #b71c1c, #d32f2f);" aria-hidden="true"></div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria cinema">Lançamento</span>
+                        <h3>Documentário "Vozes da Periferia"</h3>
+                        <p>Debate com diretor após a sessão.</p>
+                        <div class="info-precos"><span>Meia: R$10</span> | <span>Inteira: R$20</span></div>
+                        <div class="card-info"><time datetime="2026-08-23T19:00">23/Agosto • 19h</time></div>
+                    </div>
+                </article>
+                <article class="card-horizontal categoria-cinema gratuito" data-categoria="cinema gratuito">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #ff6f00, #ff8f00);" aria-hidden="true"></div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria cinema">Cult</span>
+                        <h3>Cineclube exibe "Ladrões de Bicicleta"</h3>
+                        <p>Sessão ao ar livre com pipoca grátis.</p>
+                        <div class="info-precos"><span>Grátis</span></div>
+                        <div class="card-info"><time datetime="2026-08-25T18:30">25/Agosto • 18h30</time></div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Livros -->
+        <section id="livros" aria-labelledby="titulo-livros">
+            <h2 class="titulo-secao" id="titulo-livros">Livros & Literatura</h2>
+            <div class="grade-categorias">
+                <article class="card-horizontal categoria-livro" data-categoria="livro">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #0d47a1, #1565c0);" aria-hidden="true"></div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria livro">Lançamento</span>
+                        <h3>Bate-papo com autor premiado</h3>
+                        <p>Noite de autógrafos e leitura.</p>
+                        <div class="info-precos"><span>Entrada gratuita</span></div>
+                        <div class="card-info"><time datetime="2026-08-24T19:00">24/Agosto • 19h</time></div>
+                    </div>
+                </article>
+                <article class="card-horizontal categoria-livro gratuito" data-categoria="livro gratuito">
+                    <div class="card-img-pequena" style="background: linear-gradient(135deg, #1b5e20, #2e7d32);" aria-hidden="true"></div>
+                    <div class="card-conteudo">
+                        <span class="card-categoria livro">Infantil</span>
+                        <h3>Contação de histórias na biblioteca</h3>
+                        <p>Fábulas brasileiras e oficina de desenho.</p>
+                        <div class="info-precos"><span>Grátis</span></div>
+                        <div class="card-info"><time datetime="2026-08-22T10:30">Sábados • 10h30</time></div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Gratuitos -->
+        <section id="eventos-gratuitos" aria-labelledby="titulo-gratuitos">
+            <h2 class="titulo-secao" id="titulo-gratuitos">Eventos Gratuitos e Acessíveis</h2>
+            <div class="grade-categorias">
+                <article class="card-horizontal gratuito categoria-teatro" data-categoria="gratuito teatro">
+                    <div class="card-img-pequena" style="background: #e8f5e9; color:#2e7d32;" aria-hidden="true"></div>
+                    <div class="card-conteudo">
+                        <h3>Oficina de cerâmica adaptada</h3>
+                        <p>Material incluído e instrutores treinados.</p>
+                        <div class="info-precos"><span>Grátis</span></div>
+                        <div class="card-info"><time datetime="2026-08-27T14:00">27/Agosto • 14h</time></div>
+                    </div>
+                </article>
+                <article class="card-horizontal gratuito categoria-festa" data-categoria="gratuito festa">
+                    <div class="card-img-pequena" style="background: #fff3e0; color:#ef6c00;" aria-hidden="true"></div>
+                    <div class="card-conteudo">
+                        <h3>Concerto da Orquestra no Parque</h3>
+                        <p>Clássicos brasileiros e área para cadeirantes.</p>
+                        <div class="info-precos"><span>Grátis</span></div>
+                        <div class="card-info"><time datetime="2026-08-29T11:00">29/Agosto • 11h</time></div>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="rodape">
+        <div class="rodape-conteudo">
+            <div><h4>Portal das Notícias</h4><p>Guia cultural acessível.</p></div>
+            <div><h4>Navegação</h4><a href="#destaques" class="nav-link">Início</a><a href="#festas" class="nav-link">Festas</a><a href="#passeios" class="nav-link">Passeios</a></div>
+            <div><h4>Contato</h4><p>contato@portaldasnoticias.com.br</p></div>
+        </div>
+    </footer>
+
+    <button class="voltar-topo" id="voltar-topo" aria-label="Voltar ao topo">Topo</button>
+
+    <!-- Modal de detalhes (expandir notícia) -->
+    <div class="modal-overlay" id="modal-detalhes" role="dialog" aria-modal="true" aria-labelledby="detalhes-titulo" hidden>
+        <div class="modal-conteudo">
+            <button class="modal-fechar" id="fechar-detalhes" aria-label="Fechar detalhes">&times;</button>
+            <div id="detalhes-conteudo"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== FUNCIONALIDADES ORIGINAIS ==========
+            // Modo escuro
+            const btnModo = document.getElementById('toggle-modo-escuro');
+            const body = document.body;
+            if (localStorage.getItem('modoEscuro') === 'true') {
+                body.classList.add('dark-mode');
+                btnModo.textContent = 'Claro';
+            }
+            btnModo.addEventListener('click', () => {
+                body.classList.toggle('dark-mode');
+                const escuroAtivo = body.classList.contains('dark-mode');
+                localStorage.setItem('modoEscuro', escuroAtivo);
+                btnModo.textContent = escuroAtivo ? 'Claro' : 'Escuro';
+            });
+
+            // Menu responsivo
+            const menuToggle = document.getElementById('menu-toggle');
+            const navContainer = document.getElementById('nav-container');
+            menuToggle.addEventListener('click', () => {
+                const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+                menuToggle.setAttribute('aria-expanded', !expanded);
+                navContainer.classList.toggle('aberto');
+                menuToggle.textContent = !expanded ? 'Fechar' : 'Menu';
+            });
+
+            // Navegação suave e fechamento do menu mobile
+            function configurarScrollSuave(links) {
+                links.forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        const href = this.getAttribute('href');
+                        if (href && href.startsWith('#')) {
+                            e.preventDefault();
+                            const destino = document.querySelector(href);
+                            if (destino) {
+                                destino.scrollIntoView({ behavior: 'smooth' });
+                                destino.setAttribute('tabindex', '-1');
+                                destino.focus({ preventScroll: true });
+                            }
+                            navContainer.classList.remove('aberto');
+                            menuToggle.setAttribute('aria-expanded', 'false');
+                            menuToggle.textContent = 'Menu';
+                        }
+                    });
+                });
+            }
+            configurarScrollSuave(document.querySelectorAll('.nav-link'));
+
+            // Voltar ao topo
+            const btnTopo = document.getElementById('voltar-topo');
+            btnTopo.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            window.addEventListener('scroll', () => {
+                btnTopo.style.display = window.scrollY > 500 ? 'flex' : 'none';
+            }, { passive: true });
+            btnTopo.style.display = 'none';
+
+            // ========== NOVAS FUNCIONALIDADES ==========
+            const containerComunidade = document.getElementById('container-comunidade');
+            const secaoComunidade = document.getElementById('eventos-comunidade');
+            const btnOrdenar = document.getElementById('btn-ordenar');
+            const ordenarIcone = document.getElementById('ordenar-icone');
+            const filtroCategoria = document.getElementById('filtro-categoria');
+            const campoBusca = document.getElementById('campo-busca');
+
+            const CHAVE_STORAGE = 'eventos_comunidade';
+            const CHAVE_FAVORITOS = 'eventos_favoritos';
+
+            let ordemAscendente = true;
+
+            // Carregar eventos do admin
+            function carregarEventosComunidade() {
+                const dados = localStorage.getItem(CHAVE_STORAGE);
+                if (dados) {
+                    try {
+                        const eventos = JSON.parse(dados);
+                        containerComunidade.innerHTML = '';
+                        eventos.forEach(ev => {
+                            const card = criarCardEvento(ev);
+                            containerComunidade.appendChild(card);
+                        });
+                        atualizarVisibilidade();
+                        aplicarOrdenacao();
+                    } catch (e) {
+                        console.error('Erro ao carregar eventos:', e);
+                    }
+                }
+            }
+
+            function criarCardEvento(dados) {
+                const article = document.createElement('article');
+                article.className = `card-horizontal categoria-${dados.categoria}`;
+                if (dados.gratuito) article.classList.add('gratuito');
+                article.setAttribute('data-categoria', dados.categoria + (dados.gratuito ? ' gratuito' : ''));
+                article.setAttribute('data-id', dados.id || '');
+
+                const coresGradiente = {
+                    festa: '135deg, #ff6f00, #ff8f00',
+                    passeio: '135deg, #2e7d32, #43a047',
+                    teatro: '135deg, #4a148c, #7b1fa2',
+                    cinema: '135deg, #b71c1c, #d32f2f',
+                    livro: '135deg, #0d47a1, #1565c0'
+                };
+                const gradiente = coresGradiente[dados.categoria] || '135deg, #607d8b, #90a4ae';
+                const icone = { festa: '🪩', passeio: '🌳', teatro: '🎭', cinema: '🎬', livro: '📚' }[dados.categoria] || '📌';
+
+                const precoHTML = dados.gratuito
+                    ? '<div class="info-precos"><span>Grátis</span></div>'
+                    : (dados.preco ? `<div class="info-precos"><span>${dados.preco}</span></div>` : '');
+
+                const infoHTML = [];
+                if (dados.data) infoHTML.push(`<time datetime="${dados.data}">${dados.dataFormatada || dados.data}</time>`);
+                if (dados.horario) infoHTML.push(`<span>${dados.horario}</span>`);
+                if (dados.local) infoHTML.push(`<span>${dados.local}</span>`);
+
+                const favoritos = JSON.parse(localStorage.getItem(CHAVE_FAVORITOS)) || [];
+                const isFav = favoritos.includes(dados.id);
+                const favClass = isFav ? 'ativo' : '';
+
+                article.innerHTML = `
+                    <div class="card-img-pequena" style="background: linear-gradient(${gradiente});" aria-hidden="true">${icone}</div>
+                    <div class="card-conteudo">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <span class="card-categoria ${dados.categoria}">${dados.categoria.charAt(0).toUpperCase() + dados.categoria.slice(1)}</span>
+                            <button class="favorito-btn ${favClass}" data-id="${dados.id}" aria-label="Favoritar evento" title="Favoritar">❤️</button>
+                        </div>
+                        <h3>${dados.titulo}</h3>
+                        ${dados.descricao ? `<p>${dados.descricao}</p>` : ''}
+                        ${precoHTML}
+                        <div class="card-info">${infoHTML.join('')}</div>
+                    </div>
+                `;
+                return article;
+            }
+
+            // Expandir notícia ao clicar (exceto botão favorito)
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.favorito-btn')) {
+                    const btn = e.target.closest('.favorito-btn');
+                    const id = btn.getAttribute('data-id');
+                    toggleFavorito(id, btn);
+                    e.stopPropagation();
+                    return;
+                }
+                const card = e.target.closest('article[data-categoria]');
+                if (card) {
+                    abrirDetalhes(card);
+                }
+            });
+
+            function abrirDetalhes(card) {
+                const titulo = card.querySelector('h3')?.textContent || '';
+                const descricao = card.querySelector('p')?.textContent || '';
+                const categoria = card.querySelector('.card-categoria')?.textContent || '';
+                const preco = card.querySelector('.info-precos')?.textContent || '';
+                const data = card.querySelector('time')?.textContent || card.querySelector('.card-info span')?.textContent || '';
+                const local = card.querySelector('.card-info span:last-child')?.textContent || '';
+                const horario = card.querySelector('.card-info span:nth-child(2)')?.textContent || '';
+
+                document.getElementById('detalhes-conteudo').innerHTML = `
+                    <h2 id="detalhes-titulo" style="margin-bottom:1rem;">${titulo}</h2>
+                    <p><strong>Categoria:</strong> ${categoria}</p>
+                    <p><strong>Data:</strong> ${data}</p>
+                    ${horario ? `<p><strong>Horário:</strong> ${horario}</p>` : ''}
+                    ${local ? `<p><strong>Local:</strong> ${local}</p>` : ''}
+                    <p><strong>Preço:</strong> ${preco || 'Não informado'}</p>
+                    ${descricao ? `<p><strong>Descrição:</strong> ${descricao}</p>` : ''}
+                `;
+                document.getElementById('modal-detalhes').hidden = false;
+                document.body.style.overflow = 'hidden';
+                document.getElementById('fechar-detalhes').focus();
+            }
+
+            document.getElementById('fechar-detalhes').addEventListener('click', () => {
+                document.getElementById('modal-detalhes').hidden = true;
+                document.body.style.overflow = '';
+            });
+
+            // Favoritar
+            function toggleFavorito(id, btn) {
+                let favoritos = JSON.parse(localStorage.getItem(CHAVE_FAVORITOS)) || [];
+                if (favoritos.includes(id)) {
+                    favoritos = favoritos.filter(f => f !== id);
+                    btn.classList.remove('ativo');
+                } else {
+                    favoritos.push(id);
+                    btn.classList.add('ativo');
+                }
+                localStorage.setItem(CHAVE_FAVORITOS, JSON.stringify(favoritos));
+            }
+
+            // Ordenação
+            btnOrdenar.addEventListener('click', () => {
+                ordemAscendente = !ordemAscendente;
+                ordenarIcone.textContent = ordemAscendente ? '↓' : '↑';
+                aplicarOrdenacao();
+            });
+
+            function aplicarOrdenacao() {
+                const cards = Array.from(containerComunidade.children);
+                cards.sort((a, b) => {
+                    const dataA = a.querySelector('time')?.getAttribute('datetime') || '';
+                    const dataB = b.querySelector('time')?.getAttribute('datetime') || '';
+                    return ordemAscendente ? dataA.localeCompare(dataB) : dataB.localeCompare(dataA);
+                });
+                cards.forEach(card => containerComunidade.appendChild(card));
+            }
+
+            // Filtro combinado (busca textual + categoria)
+            function aplicarFiltros() {
+                const termo = campoBusca.value.toLowerCase().trim();
+                const categoriaSelecionada = filtroCategoria.value;
+                const todosCards = document.querySelectorAll('article[data-categoria]');
+                todosCards.forEach(card => {
+                    const catCard = card.getAttribute('data-categoria') || '';
+                    const texto = card.textContent.toLowerCase();
+                    const matchCategoria = !categoriaSelecionada || catCard.includes(categoriaSelecionada);
+                    const matchTexto = termo === '' || texto.includes(termo);
+                    card.classList.toggle('hidden', !(matchCategoria && matchTexto));
+                });
+            }
+
+            campoBusca.addEventListener('input', aplicarFiltros);
+            filtroCategoria.addEventListener('change', aplicarFiltros);
+
+            function atualizarVisibilidade() {
+                secaoComunidade.style.display = containerComunidade.children.length === 0 ? 'none' : '';
+            }
+
+            // Observer para novos cards adicionados dinamicamente
+            new MutationObserver(atualizarVisibilidade).observe(containerComunidade, { childList: true });
+
+            // Inicialização
+            carregarEventosComunidade();
+        })();
+    </script>
+</body>
+</html>
